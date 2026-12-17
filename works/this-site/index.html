@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN" data-page="article" data-v="1797510635">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>这个网站 | weiyouqiang</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="这个网站" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="你在首页看到的那个黑洞，没有模型，没有贴图，也没有用 three.js 这样的三维引擎。整个画面只画了一个三角形，刚好盖住屏幕，剩下的事全部发生在像素着色器里：从你的眼睛往外倒着追一根光线，看它最后去了哪儿。" />
+<meta name="twitter:description" property="og:description" content="你在首页看到的那个黑洞，没有模型，没有贴图，也没有用 three.js 这样的三维引擎。整个画面只画了一个三角形，刚好盖住屏幕，剩下的事全部发生在像素着色器里：从你的眼睛往外倒着追一根光线，看它最后去了哪儿。" />
+<link rel="canonical" href="https://beauc114514.github.io/works/this-site/" />
+<meta property="og:url" content="https://beauc114514.github.io/works/this-site/" />
+<meta property="og:site_name" content="weiyouqiang" />
+<meta property="og:image" content="https://beauc114514.github.io/assets/img/og.jpg" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-15T00:00:00+00:00" />
+<meta property="article:modified_time" content="2026-12-15T00:00:00+00:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://beauc114514.github.io/assets/img/og.jpg" />
+<meta name="twitter:title" content="这个网站" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-15T00:00:00+00:00","datePublished":"2026-12-15T00:00:00+00:00","description":"你在首页看到的那个黑洞，没有模型，没有贴图，也没有用 three.js 这样的三维引擎。整个画面只画了一个三角形，刚好盖住屏幕，剩下的事全部发生在像素着色器里：从你的眼睛往外倒着追一根光线，看它最后去了哪儿。","headline":"这个网站","image":"https://beauc114514.github.io/assets/img/og.jpg","mainEntityOfPage":{"@type":"WebPage","@id":"https://beauc114514.github.io/works/this-site/"},"url":"https://beauc114514.github.io/works/this-site/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link type="application/atom+xml" rel="alternate" href="https://beauc114514.github.io/feed.xml" title="weiyouqiang" />
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/wide.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=1797510635">
+<link rel="stylesheet" href="/assets/css/song.css?v=1797510635" media="print" onload="this.onload=null;this.media='all'">
+<noscript><link rel="stylesheet" href="/assets/css/song.css?v=1797510635"></noscript>
+<script type="importmap">
+{ "imports": {
+  "/assets/js/governor.js": "/assets/js/governor.js?v=1797510635",
+  "/assets/js/heat.js": "/assets/js/heat.js?v=1797510635",
+  "/assets/js/hole/renderer.js": "/assets/js/hole/renderer.js?v=1797510635",
+  "/assets/js/hole/shaders.js": "/assets/js/hole/shaders.js?v=1797510635",
+  "/assets/js/main.js": "/assets/js/main.js?v=1797510635",
+  "/assets/js/palette.js": "/assets/js/palette.js?v=1797510635",
+  "/assets/js/rays.js": "/assets/js/rays.js?v=1797510635",
+  "/assets/js/router.js": "/assets/js/router.js?v=1797510635",
+  "/assets/js/shots.js": "/assets/js/shots.js?v=1797510635",
+  "/assets/js/sound.js": "/assets/js/sound.js?v=1797510635",
+  "/assets/js/stage.js": "/assets/js/stage.js?v=1797510635",
+  "/assets/js/wordmark.js": "/assets/js/wordmark.js?v=1797510635"
+} }
+</script>
+<script>
+// 首页且支持 WebGL2 时，先把界面藏起来等开场；5 秒兜底，任何意外都不会卡在黑屏
+(function (d) {
+  d.classList.add('js');
+  if (d.dataset.page === 'home' && !location.hash && !(history.state && history.state.y > 40) && window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    d.classList.add('intro', 'tight'); setTimeout(function () { d.classList.remove('intro', 'tight'); }, 5000);
+  }
+})(document.documentElement);
+</script>
+<script type="module" src="/assets/js/main.js?v=1797510635"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="bar ui">
+  <a class="brand" href="/" aria-label="weiyouqiang，回首页">weiyouqiang</a>
+  <nav aria-label="主导航">
+    <div class="go"><a href="/#works">作品</a><a href="/#writing">文字</a><a href="/#signal">信号</a></div>
+    <button type="button" data-open-palette hidden>搜索<kbd></kbd></button>
+    <button type="button" data-sound aria-pressed="false" hidden>声音</button>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+<article class="article" data-shot="far">
+  <header>
+    <h1>这个网站</h1>
+    <p class="meta">
+      <time datetime="2026-12-15">2026 年 12 月 15 日</time><span>约 3 分钟</span><span>WebGL2</span><span>GLSL</span><span>原生 JS</span></p>
+  </header>
+  <div class="prose">
+<p>你在首页看到的那个黑洞，没有模型，没有贴图，也没有用 three.js 这样的三维引擎。整个画面只画了一个三角形，刚好盖住屏幕，剩下的事全部发生在像素着色器里：从你的眼睛往外倒着追一根光线，看它最后去了哪儿。</p>
+
+<h2 id="光怎么走">光怎么走</h2>
+
+<p>平直空间里光走直线。在质量旁边它会拐弯，离得够近就绕不出来了。对一个不自转的黑洞，光的轨道永远落在一个平面里，把半径写成倒数 <em>u</em> = 1/<em>r</em>，它满足的方程短得惊人：</p>
+
+<p class="eq">u″ = −u + <sup>3</sup>⁄<sub>2</sub> u²<small>以史瓦西半径为长度单位，对角度 φ 求导</small></p>
+
+<p>没有最后那一项，解就是一条直线。多出来的 u² 就是广义相对论。</p>
+
+<p>拖一下这根光线，看它什么时候逃得掉：</p>
+
+<figure class="rays" data-rays="">
+  <canvas role="img" aria-label="平行光经过黑洞时的弯曲轨迹"></canvas>
+  <input type="range" min="-6.8" max="6.8" step="0.01" value="2.62" aria-label="瞄准距离" />
+  <figcaption><output></output>。虚线是光子球，光在那里可以绕圈。</figcaption>
+</figure>
+
+<p>分界线在 2.598 倍史瓦西半径。比它近的全部掉进去，于是黑洞的影子比它本身大得多。贴着分界线的光会先绕上一两圈再走，所以影子边上总有一道极细的亮环。</p>
+
+<h2 id="为什么能跑满-60-帧">为什么能跑满 60 帧</h2>
+
+<p>常见做法是在三维空间里一小步一小步地推光线，每个像素要走一两百步。这里换了个角度：既然轨道是平面曲线，就直接沿着角度积分。远处那一大段几乎是直线，一步就跨过去了，通常不到三十步就有结果，每步大约四十次乘法和加法。</p>
+
+<p>光线穿过吸积盘、飞向无穷远的那几个点，都是在步与步之间用三次曲线插值求出来的，所以边缘在任何分辨率下都是锐利的。机器跟不上的时候，页面会自己降低内部分辨率，先保住流畅。实在太慢，就只在滚动时画，停下来再把画面补清。</p>
+
+<h2 id="字为什么不弯">字为什么不弯</h2>
+
+<p>按理说，黑洞旁边的字也该跟着弯。可弯了的字没法读，所以它们不参与光线追踪，全是普通的网页文字，首屏的名字也一样。</p>
+
+<p>黑洞画在一块透明的画布上，盖在名字前面。着色器除了颜色，还要算出每个像素前面挡着多少东西：影子和紧贴着它的一圈全挡住，盘挡掉一部分，其余地方是透明的。把黑洞拖到名字上，盘会从笔画前面横过去，影子会吞掉几个字母，露在外面的部分一点不变形。</p>
+
+<p>变的是颜色。光从引力井里往外爬要花掉能量，波长被拉长，这叫引力红移。所以笔画离影子越近越偏橙，再近就红下去。颜色和盘一样，取自黑体辐射。</p>
+
+<p>往下滚时名字迎面放大，从你身边掠过去。那是透视：它停在半路上，你正往前掉。</p>
+
+<h2 id="为什么一边白一边红">为什么一边白一边红</h2>
+
+<p>盘的内圈以光速的一半在转。朝你来的那一侧，光被压缩，更亮、更蓝；离你去的那一侧更暗、更红。这个对比在电影里常常被故意去掉，因为看起来不对称。这里留着。</p>
+
+<p>盘的颜色取自黑体辐射：给定温度，颜色就定了。网页上所有的强调色也来自同一条曲线，从 1000 K 的暗红到 14000 K 的蓝白。</p>
+
+<h2 id="时间">时间</h2>
+
+<p>悬停在半径 <em>r</em> 处的人，钟走得比远处慢：</p>
+
+<p class="eq">dτ ⁄ dt = √(1 − r<sub>s</sub> ⁄ r)</p>
+
+<p>滚动条控制的就是 <em>r</em>。页面一直在按你所在的深度累加两只钟，最后一屏显示的差值就是这样来的。</p>
+
+<p>那一屏的画面也是真的：悬停在视界边上回头看，整个宇宙会缩成头顶的一枚硬币。</p>
+
+<h2 id="哪些地方不真实">哪些地方不真实</h2>
+
+<ul>
+  <li>黑洞不自转。真实的多半在转，影子会有点歪。</li>
+  <li>盘的温度压到了几千度。真实的要热得多，肉眼看只会是一片刺眼的蓝白。</li>
+  <li>红蓝两侧的颜色差异调大了一些，亮度差异调小了一些。</li>
+  <li>星星是随机撒的，不对应任何真实的星空。</li>
+  <li>名字的红移夸张了。按它离影子的距离算，波长其实只会拉长不到三成。</li>
+</ul>
+
+  </div>
+  <footer><a class="heat" href="/#works">返回</a></footer>
+</article>
+
+</main>
+
+<p class="dilate ui" aria-hidden="true" hidden>你的 1 秒 = 外面的 <b>1.00</b> 秒</p>
+
+<dialog class="palette" aria-label="搜索">
+  <input type="text" placeholder="去哪儿？" aria-label="搜索页面、作品和文章" autocomplete="off" spellcheck="false">
+  <ul role="listbox"></ul>
+</dialog>
+</body>
+</html>
