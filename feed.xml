@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN"><generator uri="https://jekyllrb.com/" version="3.10.0">Jekyll</generator><link href="https://beauc114514.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://beauc114514.github.io/" rel="alternate" type="text/html" hreflang="zh-CN" /><updated>2026-12-31T13:27:59+00:00</updated><id>https://beauc114514.github.io/feed.xml</id><title type="html">weiyouqiang</title><subtitle>weiyouqiang 的个人主页：做的东西，写的字。</subtitle><entry><title type="html">作者不在场的时候</title><link href="https://beauc114514.github.io/2026/12/31/when-the-author-steps-aside/" rel="alternate" type="text/html" title="作者不在场的时候" /><published>2026-12-31T00:00:00+00:00</published><updated>2026-12-31T00:00:00+00:00</updated><id>https://beauc114514.github.io/2026/12/31/when-the-author-steps-aside</id><content type="html" xml:base="https://beauc114514.github.io/2026/12/31/when-the-author-steps-aside/"><![CDATA[<p>有些工具有一个没写进安装说明里的依赖。作者本人。</p>
+
+<p>路径填错了，顺手改一下。少了个参数，凭经验补上。跑到一半停住了，看一眼日志就知道从哪一步接着来。</p>
+
+<p>这些事做得太顺手，演示完，我会觉得整个过程只需要点一下按钮。</p>
+
+<p>譬如，屏幕上弹出一句「发送超时」，我随手就点了重试。换个同事坐在这里，他大概要犹豫一下。</p>
+
+<p>「再点一次，对方会不会收到两封邮件？」</p>
+
+<p>我知道不会，因为那几行防止重复发送的代码是我写的。他能看到的，只有那四个字。</p>
+
+<p>下次再演示一个工具，我想把鼠标交给第一次用它的人。自己坐在旁边，忍住不说话，记下每一个想开口的地方。</p>]]></content><author><name></name></author><summary type="html"><![CDATA[有些工具有一个没写进安装说明里的依赖。作者本人。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://beauc114514.github.io/assets/img/og.jpg" /><media:content medium="image" url="https://beauc114514.github.io/assets/img/og.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">效率的局部性</title><link href="https://beauc114514.github.io/2026/12/16/locality-of-efficiency/" rel="alternate" type="text/html" title="效率的局部性" /><published>2026-12-16T00:00:00+00:00</published><updated>2026-12-16T00:00:00+00:00</updated><id>https://beauc114514.github.io/2026/12/16/locality-of-efficiency</id><content type="html" xml:base="https://beauc114514.github.io/2026/12/16/locality-of-efficiency/"><![CDATA[<p>一条生产线上，非瓶颈环节的加速，往往只是让库存更快地堆积。</p>
+
+<p>知识工作也是如此。当代码生成变得足够快，尚未澄清的需求便能更快地变成待返工的代码。原本发生在动手之前的思考，被推迟到了成本更高的阶段。</p>
+
+<p>所谓提效，有时不过是把自己的等待变成别人的等待，把今天的时间节省变成明天的债务。</p>
+
+<p>效率的尺度不应是一个环节有多快，而是一个意图从提出到实现，究竟经历了多少无谓的往返。</p>]]></content><author><name></name></author><summary type="html"><![CDATA[一条生产线上，非瓶颈环节的加速，往往只是让库存更快地堆积。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://beauc114514.github.io/assets/img/og.jpg" /><media:content medium="image" url="https://beauc114514.github.io/assets/img/og.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">组织的遗忘</title><link href="https://beauc114514.github.io/2026/12/16/organizational-forgetting/" rel="alternate" type="text/html" title="组织的遗忘" /><published>2026-12-16T00:00:00+00:00</published><updated>2026-12-16T00:00:00+00:00</updated><id>https://beauc114514.github.io/2026/12/16/organizational-forgetting</id><content type="html" xml:base="https://beauc114514.github.io/2026/12/16/organizational-forgetting/"><![CDATA[<p>组织并不缺少解决问题的能力，缺少的是记住问题如何被解决的能力。</p>
+
+<p>一个问题被解决，通常意味着任务结束，却很少意味着知识的形成。于是人员流动、项目更替，同样的问题以不同的形式反复出现。</p>
+
+<p>AI 让知识沉淀变得更加廉价，但真正困难的始终不是记录，而是判断什么值得被记住。</p>
+
+<p>组织的成长，不应只体现在它完成了多少事情，还应体现在它有多少事情不必重新学习。</p>]]></content><author><name></name></author><summary type="html"><![CDATA[组织并不缺少解决问题的能力，缺少的是记住问题如何被解决的能力。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://beauc114514.github.io/assets/img/og.jpg" /><media:content medium="image" url="https://beauc114514.github.io/assets/img/og.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">理解的所有权</title><link href="https://beauc114514.github.io/2026/12/16/ownership-of-understanding/" rel="alternate" type="text/html" title="理解的所有权" /><published>2026-12-16T00:00:00+00:00</published><updated>2026-12-16T00:00:00+00:00</updated><id>https://beauc114514.github.io/2026/12/16/ownership-of-understanding</id><content type="html" xml:base="https://beauc114514.github.io/2026/12/16/ownership-of-understanding/"><![CDATA[<p>答案可以借来，理解却不能。</p>
+
+<p>判断自己是否理解一件事，不妨改变它的前提。如果条件稍有变化，原来的结论就无法解释，那么掌握的可能只是答案，而不是产生答案的方法。</p>
+
+<p>AI 使获得答案的成本越来越低，也使这两者之间的区别越来越难以察觉。</p>
+
+<p>知识的获取可以外包，但判断的后果仍然由自己承担。</p>]]></content><author><name></name></author><summary type="html"><![CDATA[答案可以借来，理解却不能。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://beauc114514.github.io/assets/img/og.jpg" /><media:content medium="image" url="https://beauc114514.github.io/assets/img/og.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">你好，世界</title><link href="https://beauc114514.github.io/2026/12/15/hello-world/" rel="alternate" type="text/html" title="你好，世界" /><published>2026-12-15T00:00:00+00:00</published><updated>2026-12-15T00:00:00+00:00</updated><id>https://beauc114514.github.io/2026/12/15/hello-world</id><content type="html" xml:base="https://beauc114514.github.io/2026/12/15/hello-world/"><![CDATA[<p>博客开张了。这是第一篇文章。</p>]]></content><author><name></name></author><summary type="html"><![CDATA[博客开张了。这是第一篇文章。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://beauc114514.github.io/assets/img/og.jpg" /><media:content medium="image" url="https://beauc114514.github.io/assets/img/og.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

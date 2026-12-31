@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>团队记忆 - 研发团队的经验共享</title>
+<meta name="description" content="团队记忆从日常开发对话里留下决策、约束和踩坑经验，在下一位同事需要时交给对方的 Agent。" />
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzEyMTUxYSIvPjxwYXRoIGQ9Ik04IDkuNWg5LjVNOCAxNmg2IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTQuNSAyMi41SDI0TTE4IDE2aDYiIHN0cm9rZT0iIzdkYTJmZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=" type="image/svg+xml" />
+<style>
+/* 团队记忆首页。规则：黑白灰为主，蓝色只表示“团队记忆”（被留下、被送达的那一条）；
+   动效只用 transform / opacity，共用下面两条曲线。 */
+:root {
+  color-scheme: light;
+  --ink: #12151a;
+  --ink-2: #474e59;
+  --ink-3: #646c78;
+  --line: #e3e5e9;
+  --line-2: #c9cdd4;
+  --wash: #f5f6f7;
+  --blue: #1f52cc;
+  --blue-wash: #edf2fd;
+  --night: #14171c;
+  --night-2: #1c2027;
+  --night-line: #2c313a;
+  --night-text: #e8eaee;
+  --night-dim: #a3abb8;
+  --night-blue: #8fb0ff;
+  --in: cubic-bezier(0.22, 1, 0.36, 1);
+  --swap: cubic-bezier(0.4, 0, 0.2, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "PingFang SC", "Noto Sans CJK SC", monospace;
+  --top-h: 72px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: calc(var(--top-h) + 8px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: #fff; color: var(--ink);
+  font: 17px/1.75 var(--sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+svg { display: block; }
+button { font: inherit; color: inherit; }
+code { font-family: var(--mono); font-size: 0.92em; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+@property --drawn { syntax: "<number>"; inherits: true; initial-value: 1; }
+.sentinel { height: 1px; margin-bottom: -1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: min(100% - 64px, 1160px); margin-inline: auto; }
+.wrap-wide { width: min(100% - 64px, 1280px); }
+.skip { position: fixed; left: 16px; top: 12px; z-index: 60; padding: 8px 16px; background: var(--ink); color: #fff; border-radius: 6px; transform: translateY(-80px); }
+.skip:focus { transform: none; }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 52px; padding: 0 28px; border: 1px solid var(--ink); border-radius: 8px;
+  background: var(--ink); color: #fff; font-size: 17px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.18s var(--swap), border-color 0.18s var(--swap), color 0.18s var(--swap);
+}
+.btn:hover { background: #333944; border-color: #333944; }
+.btn-line { background: #fff; color: var(--ink); border-color: var(--line-2); }
+.btn-line:hover { background: var(--wash); border-color: var(--ink-3); }
+.btn-sm { height: 40px; padding: 0 18px; font-size: 15px; }
+
+/* 顶部 */
+.top { position: sticky; top: 0; z-index: 50; background: #fff; }
+.top::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); opacity: 0; transition: opacity 0.25s var(--swap); }
+.top.is-stuck::after, .top.is-open::after { opacity: 1; }
+.top-row { display: flex; align-items: center; height: var(--top-h); width: min(100% - 64px, 1280px); }
+.brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); font-size: 18px; font-weight: 700; text-decoration: none; }
+.nav { position: relative; display: flex; gap: 32px; margin: 0 auto; }
+.nav a, .quiet { color: var(--ink-2); font-size: 15px; text-decoration: none; transition: color 0.18s var(--swap); }
+.nav a:hover, .quiet:hover, .nav a[aria-current] { color: var(--ink); }
+.nav a { padding: 8px 0; }
+.nav-line { position: absolute; left: 0; bottom: 2px; width: 100px; height: 2px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); opacity: 0; transition: transform 0.45s var(--in), opacity 0.25s var(--swap); }
+.top-side { display: flex; align-items: center; gap: 24px; }
+.burger { display: none; position: relative; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; cursor: pointer; }
+.burger span { position: absolute; left: 11px; right: 11px; top: 21px; height: 2px; background: var(--ink); transition: transform 0.3s var(--in); }
+.burger span:first-child { transform: translateY(-4px); }
+.burger span:last-child { transform: translateY(4px); }
+.burger[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
+.burger[aria-expanded="true"] span:last-child { transform: rotate(-45deg); }
+
+
+/* 首屏 */
+.hero { padding: 52px 0 128px; text-align: center; }
+h1 { font-size: clamp(38px, 5vw, 70px); font-weight: 700; line-height: 1.18; letter-spacing: -0.03em; }
+h1 span, h2 span:not(.brk) { display: block; }
+.lede { max-width: 33em; margin: 22px auto 0; color: var(--ink-2); font-size: 19px; line-height: 1.7; text-wrap: pretty; }
+.actions { display: flex; justify-content: center; gap: 14px; margin-top: 30px; }
+.fine { color: var(--ink-3); font-size: 14px; line-height: 1.6; }
+.actions + .fine { margin-top: 16px; }
+
+/* 会话演示 */
+.stage { margin-top: 48px; background: var(--night); color: var(--night-text); border-radius: 14px; text-align: left; box-shadow: 0 40px 80px -40px rgb(18 21 26 / 0.45); }
+.stories { display: grid; }
+.story { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) 304px minmax(0, 1fr); }
+.story[data-off] { visibility: hidden; }
+/* 切回看过的示例时，Chrome 不会把恢复后的 visibility 继承给逐字显现的字，整段对话不显示；这里直接写明 */
+.story:not([data-off]) .ch { visibility: visible; }
+.pane { padding: 28px 36px 44px; min-height: 420px; }
+.pane + .lane + .pane { border-left: 0; }
+.who { display: flex; align-items: baseline; gap: 10px; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--night-line); color: var(--night-dim); font-size: 14px; line-height: 1.5; }
+.who b { color: #fff; font-size: 15px; font-weight: 600; }
+.say { font-size: 16px; line-height: 1.8; text-wrap: pretty; }
+.say + .say, .say + .cue, .cue + .say { margin-top: 20px; }
+.say i { display: block; color: var(--night-dim); font-size: 13px; font-style: normal; line-height: 1.7; }
+.keep { color: #fff; background: linear-gradient(var(--night-blue), var(--night-blue)) 0 100% / 100% 1px no-repeat; }
+.cue { padding: 12px 14px; border: 1px solid #34415f; border-radius: 6px; background: #1a2130; color: var(--night-blue); font: 13px/1.75 var(--mono); }
+.cue p + p { color: var(--night-text); }
+.cue .by { white-space: nowrap; }
+.lane { position: relative; display: flex; align-items: center; }
+.lane::before { content: ""; position: absolute; left: -36px; right: -36px; top: 50%; height: 1px; background: var(--night-blue); opacity: 0.55; transform: scaleX(var(--drawn, 1)); transform-origin: 0 50%; }
+.cards { position: relative; display: grid; gap: 14px; width: 100%; background: var(--night); }
+.card { padding: 22px 24px 20px; border-radius: 10px; background: #fff; color: var(--ink); }
+.card small { display: block; color: var(--blue); font-size: 13px; font-weight: 600; line-height: 1.5; }
+.card p { margin-top: 8px; font-size: 17px; font-weight: 600; line-height: 1.6; text-wrap: balance; }
+.card p + p { text-wrap: pretty; margin-top: 6px; color: var(--ink-2); font-size: 14px; font-weight: 400; line-height: 1.7; }
+.card .brk { display: inline-block; }
+.card footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+
+.stage-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; }
+.story-tabs { position: relative; display: flex; gap: 28px; }
+.story-tabs button { padding: 8px 0; border: 0; background: none; color: var(--ink-3); font-size: 15px; cursor: pointer; transition: color 0.18s var(--swap); }
+.story-tabs button:hover { color: var(--ink); }
+.story-tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+
+/* 分区 */
+.sec { padding: 136px 0; }
+.sec-wash { background: var(--wash); }
+.sec-ink { background: var(--night); color: var(--night-text); }
+h2 { font-size: clamp(30px, 3.7vw, 50px); font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; text-wrap: balance; }
+.head { max-width: 760px; margin-bottom: 64px; }
+.head p { max-width: 36em; margin-top: 20px; color: var(--ink-2); font-size: 18px; text-wrap: pretty; }
+.sec-ink h2 { color: #fff; }
+.sec-ink .head p { color: var(--night-dim); }
+
+.ledger { width: 100%; border-collapse: collapse; text-align: left; }
+.ledger th { padding: 0 0 16px; color: var(--ink-3); font-size: 15px; font-weight: 400; }
+.ledger th + th { color: var(--blue); font-weight: 600; }
+.ledger td { width: 50%; padding: 30px 72px 32px 0; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+.ledger tr:last-child td { border-bottom: 1px solid var(--line); }
+.ledger strong { display: block; color: var(--ink); font-size: 20px; font-weight: 600; line-height: 1.6; }
+.ledger td + td { padding-right: 0; color: var(--ink); font-size: 20px; line-height: 1.6; }
+
+.sub { margin: 104px 0 32px; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.cols { display: grid; gap: 48px 40px; }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cols-5 { grid-template-columns: repeat(5, 1fr); gap: 32px; }
+.cols > div { padding-top: 18px; border-top: 1px solid var(--ink); }
+.cols dt { font-size: 17px; font-weight: 600; }
+.cols dd { margin-top: 6px; color: var(--ink-2); font-size: 15px; line-height: 1.75; }
+.sec-ink .cols > div { border-color: #434a56; }
+.sec-ink .cols dt { color: #fff; }
+.sec-ink .cols dd { color: var(--night-dim); font-size: 16px; }
+.aside { max-width: 44em; margin-top: 64px; color: var(--ink-2); font-size: 16px; }
+.aside strong { margin-right: 1em; color: var(--ink); }
+
+/* 工作方式：左侧文字随页面滚动，右侧画面停住并切换 */
+.how { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 88px; }
+.how-text li { display: flex; flex-direction: column; justify-content: center; min-height: 62vh; }
+.how-text li:first-child { min-height: 460px; }
+.how-text li:last-child { min-height: 460px; }
+.how-text b { color: var(--ink-3); font-size: 15px; font-weight: 400; }
+.how-text h3 { margin-top: 6px; font-size: 28px; font-weight: 700; line-height: 1.4; letter-spacing: -0.015em; }
+.how-text p { max-width: 24em; margin-top: 14px; color: var(--ink-2); }
+.how-stage { position: sticky; top: calc(50vh - 230px + var(--top-h) / 2); display: grid; height: 460px; }
+.shot { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 48px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.js .shot { opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity 0.5s var(--swap), transform 0.7s var(--in), visibility 0s 0.5s; }
+.js .shot.is-on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.js .how-text li { opacity: 0.4; transition: opacity 0.5s var(--swap); }
+.js .how-text li.is-on { opacity: 1; }
+.shot h4 { margin: 0 0 18px; color: var(--ink-3); font-size: 14px; font-weight: 400; }
+.shot .line { padding: 14px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.75; }
+.shot .line:last-child { border-bottom: 1px solid var(--line); }
+.shot .line i { display: block; color: var(--ink-3); font-size: 13px; font-style: normal; }
+.shot mark { padding: 2px 0; background: var(--blue-wash); color: var(--blue); }
+.shot del { color: var(--ink-3); }
+.record { display: grid; grid-template-columns: 5.5em 1fr; font-size: 16px; }
+.record dt, .record dd { padding: 13px 0; border-top: 1px solid var(--line); line-height: 1.7; }
+.record dt { color: var(--ink-3); font-size: 14px; line-height: 1.95; }
+.record .main { font-size: 19px; font-weight: 600; }
+.shot .cue { margin: 16px 0; border-color: #c8d6f7; background: var(--blue-wash); color: var(--blue); }
+.shot .cue p + p { color: var(--ink); }
+
+/* 沉淀内容 */
+.store { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start; margin-bottom: 88px; }
+.items { width: 100%; border-collapse: collapse; text-align: left; }
+.items td, .items th { padding: 17px 0; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; line-height: 1.65; }
+.items tr:last-child > * { border-bottom: 1px solid var(--line); }
+.items th { width: 4.6em; color: var(--ink); font-weight: 600; }
+.items td { padding-right: 28px; color: var(--ink-2); text-wrap: pretty; }
+.items td:last-child { width: 4em; padding-right: 0; white-space: nowrap; color: var(--ink-3); font-size: 14px; line-height: 2; text-align: right; }
+.doc { position: relative; padding: 36px 36px 32px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; box-shadow: 0 24px 48px -32px rgb(18 21 26 / 0.3); }
+.doc small { color: var(--ink-3); font-size: 13px; }
+.doc h3 { margin-top: 4px; padding-bottom: 18px; border-bottom: 2px solid var(--ink); font-size: 22px; font-weight: 700; }
+.doc li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.75; }
+.doc li span { display: block; color: var(--ink-3); font-size: 13px; }
+.doc li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 88px; }
+.split .head { margin-bottom: 0; }
+.tools > div { display: grid; grid-template-columns: 11em 1fr; padding: 28px 0; border-top: 1px solid var(--line-2); }
+.tools > div:last-child { border-bottom: 1px solid var(--line-2); }
+.tools dt { font-size: 21px; font-weight: 600; line-height: 1.5; }
+.tools dd { color: var(--ink-2); line-height: 1.85; }
+.tools code { padding: 2px 7px; border: 1px solid var(--line-2); border-radius: 4px; background: #fff; color: var(--ink); }
+
+
+.foot { border-top: 1px solid var(--line); font-size: 15px; }
+.foot-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 104px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.foot nav a { color: var(--ink-2); text-decoration: none; }
+.foot nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-line, .js .shot, .js .how-text li, .burger span { transition: none; }
+}
+
+@media (max-width: 1120px) {
+  .story { grid-template-columns: minmax(0, 1fr) 264px minmax(0, 1fr); }
+  .pane { padding-inline: 26px; }
+  .lane::before { left: -26px; right: -26px; }
+  .cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .cols-5 { grid-template-columns: repeat(3, 1fr); }
+  .how, .split { column-gap: 56px; }
+  .store { gap: 48px; }
+  .nav { gap: 24px; }
+  .shot { padding: 32px; }
+}
+@media (max-width: 900px) {
+  :root { --top-h: 64px; }
+  .wrap, .wrap-wide, .top-row { width: min(100% - 40px, 720px); }
+  .burger { display: block; }
+  .quiet { display: none; }
+  .top-side { gap: 12px; margin-left: auto; }
+  .nav {
+    position: absolute; inset: 100% 0 auto; z-index: -1; display: grid; gap: 0; margin: 0; padding: 4px 20px 24px;
+    background: #fff; border-bottom: 1px solid var(--line);
+    opacity: 0; visibility: hidden; transform: translateY(-10px);
+    transition: opacity 0.22s var(--swap), transform 0.35s var(--in), visibility 0s 0.25s;
+  }
+  .is-open .nav { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 17px; }
+  .nav-line { display: none; }
+  .hero { padding: 40px 0 88px; }
+  .lede { font-size: 18px; }
+  .stage { margin-top: 48px; }
+  .story { grid-template-columns: 1fr; }
+  .pane { min-height: 0; padding: 24px 24px 28px; }
+  .who { margin-bottom: 18px; padding-bottom: 14px; }
+  .lane { padding: 0 24px; }
+  .lane::before { left: 50%; right: auto; top: -28px; bottom: -24px; width: 1px; height: auto; transform: scaleY(var(--drawn, 1)); transform-origin: 50% 0; }
+  .stage-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sec { padding: 88px 0; }
+  .head { margin-bottom: 40px; }
+  .split, .store { grid-template-columns: 1fr; gap: 40px; }
+  .how { display: flex; flex-direction: column; }
+  .how-text, .how-stage { display: contents; }
+  .how-text li, .how-text li:first-child, .how-text li:last-child { min-height: 0; margin-bottom: 24px; }
+  .js .how-text li, .js .shot { opacity: 1; transform: none; visibility: visible; }
+  .shot { margin-bottom: 56px; }
+  .how-text li:nth-child(1), .shot:nth-child(1) { order: 1; }
+  .how-text li:nth-child(2), .shot:nth-child(2) { order: 2; }
+  .how-text li:nth-child(3), .shot:nth-child(3) { order: 3; }
+  .shot:last-child { margin-bottom: 0; }
+  .sub { margin-top: 72px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h1 { font-size: clamp(22px, 7.2vw, 42px); }
+  h2 .brk { display: block; }
+  .lede { font-size: 17px; margin-top: 20px; }
+  .actions { margin-top: 28px; gap: 10px; }
+  .actions .btn { flex: 1; padding: 0 12px; font-size: 16px; }
+  .story-tabs { gap: 22px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .story-tabs button { flex: none; }
+  .cols-3, .cols-4, .cols-5 { grid-template-columns: 1fr; gap: 28px; }
+  .ledger thead { display: none; }
+  .ledger, .ledger tbody, .ledger tr, .ledger td { display: block; width: auto; }
+  .ledger tr { padding: 26px 0; border-top: 1px solid var(--line); }
+  .ledger td, .ledger tr:last-child td { padding: 0; border: 0; }
+  .ledger strong, .ledger td + td { font-size: 18px; }
+  .ledger td + td { margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--blue); font-size: 17px; }
+  .tools > div { grid-template-columns: 1fr; gap: 4px; padding: 20px 0; }
+  .shot { padding: 24px 22px; }
+  .doc { padding: 26px 22px; }
+  .items td:last-child { display: none; }
+  .foot-row { flex-direction: column; align-items: flex-start; padding: 32px 0; }
+}
+</style>
+<script type="module">
+// 首页交互。没有这个文件时页面内容依然完整；系统开启“减少动态效果”时直接显示最终画面。
+const $ = (sel, root = document) => root.querySelector(sel)
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const EASE_IN = 'cubic-bezier(0.22, 1, 0.36, 1)'
+document.documentElement.classList.add('js')
+
+// ── 顶部导航 ──
+const top = $('[data-top]')
+const nav = $('#nav')
+const burger = $('.burger')
+const navLinks = $$('a[href^="#"]', nav)
+const navLine = nav.appendChild(Object.assign(document.createElement('span'), { className: 'nav-line' }))
+
+function setMenu(open) {
+  top.classList.toggle('is-open', open)
+  burger.setAttribute('aria-expanded', String(open))
+}
+burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'))
+nav.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false) })
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && top.classList.contains('is-open')) { setMenu(false); burger.focus() }
+})
+document.addEventListener('click', (event) => { if (!top.contains(event.target)) setMenu(false) })
+
+function markNav(id) {
+  const active = navLinks.find(link => link.hash === `#${id}`)
+  for (const link of navLinks) {
+    if (link === active) link.setAttribute('aria-current', 'true')
+    else link.removeAttribute('aria-current')
+  }
+  navLine.style.opacity = active ? '1' : '0'
+  if (active) navLine.style.transform = `translateX(${active.offsetLeft}px) scaleX(${active.offsetWidth / 100})`
+}
+let current = null
+const sections = $$('main > section')
+const spy = new IntersectionObserver((entries) => {
+  for (const entry of entries) if (entry.isIntersecting) { current = entry.target.id; markNav(current) }
+}, { rootMargin: '-35% 0px -64% 0px' })
+sections.forEach(section => spy.observe(section))
+addEventListener('resize', () => markNav(current))
+new IntersectionObserver(([entry]) => top.classList.toggle('is-stuck', !entry.isIntersecting), { rootMargin: '-1px 0px 0px' })
+  .observe(document.body.insertBefore(Object.assign(document.createElement('div'), { className: 'sentinel' }), document.body.firstChild))
+
+// ── 会话演示 ──
+// 文字先排好版再逐字显现，过程中不会换行跳动；读屏软件读到的是完整句子。
+function splitText(el) {
+  if (el.dataset.split) return
+  el.dataset.split = '1'
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('i')) nodes.push(walker.currentNode)
+  for (const node of nodes) {
+    const full = Object.assign(document.createElement('span'), { className: 'sr', textContent: node.data })
+    const shown = document.createElement('span')
+    shown.setAttribute('aria-hidden', 'true')
+    // 英文单词整体作为一个单位，避免在单词中间断行
+    for (const part of node.data.match(/[A-Za-z0-9_.]+|\s+|./gu) ?? []) {
+      shown.append(Object.assign(document.createElement('span'), { className: 'ch', textContent: part }))
+    }
+    node.replaceWith(full, shown)
+  }
+}
+
+let running = []
+const track = (animation) => { running.push(animation); return animation }
+function stop() {
+  running.forEach(animation => animation.cancel())
+  running = []
+}
+const fadeUp = (el, delay, { y = 10, x = 0, duration = 700 } = {}) => track(el.animate(
+  [{ opacity: 0, transform: `translate(${x}px, ${y}px)` }, { opacity: 1, transform: 'none' }],
+  { duration, delay, easing: EASE_IN, fill: 'backwards' }))
+
+// 逐字显现，返回结束时间
+function stream(el, delay, step = 22) {
+  splitText(el)
+  const name = $('i', el)
+  if (name) track(name.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay, fill: 'backwards' }))
+  const chars = $$('.ch', el)
+  chars.forEach((ch, i) => track(ch.animate([{ opacity: 0 }, { opacity: 1 }],
+    { duration: 260, delay: delay + 120 + i * step, easing: 'ease-out', fill: 'backwards' })))
+  return delay + 120 + chars.length * step + 260
+}
+
+function play(story) {
+  stop()
+  if (calm.matches) return
+  const [left, right] = $$('.pane', story)
+  const lane = $('.lane', story)
+  const cards = $$('.card', story)
+  const stacked = getComputedStyle(story).gridTemplateColumns.split(' ').length === 1
+  let at = 150
+  for (const line of $$('.say', left)) at = stream(line, at) + 160
+  // 被留下的那句话划线，随后离开会话成为一条经验
+  for (const keep of $$('.keep', left)) track(keep.animate([{ backgroundSize: '0 1px' }, { backgroundSize: '100% 1px' }], { duration: 600, delay: at - 200, easing: EASE_IN, fill: 'backwards' }))
+  const lift = at + 180
+  cards.forEach((card, i) => track(card.animate([
+    { opacity: 0, transform: stacked ? 'translateY(-56px) scale(0.96)' : 'translateX(-190px) scale(0.94)' },
+    { opacity: 1, offset: 0.35 },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 1100, delay: lift + i * 160, easing: EASE_IN, fill: 'backwards' })))
+  track(lane.animate([{ '--drawn': 0 }, { '--drawn': 1 }], { duration: 1500, delay: lift + 100, easing: EASE_IN, fill: 'backwards' }))
+  at = lift + 700
+  const [ask, ...answers] = $$('.say', right)
+  at = stream(ask, at) + 120
+  fadeUp($('.cue', right), at, { x: stacked ? 0 : -16, y: stacked ? -10 : 0, duration: 800 })
+  at += 520
+  for (const line of answers) at = stream(line, at, 18)
+}
+
+const stage = $('[data-stage]')
+const stories = $$('.story', stage)
+const tabs = $$('.story-tabs [role="tab"]')
+// 滚到眼前才开始播；之前停在第一帧
+let seen = false
+const tabLine = $('.story-tabs').appendChild(Object.assign(document.createElement('span'), { className: 'nav-line' }))
+function show(index, { focus = false } = {}) {
+  stories.forEach((story, i) => { story.toggleAttribute('data-off', i !== index) })
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('aria-selected', String(i === index))
+    tab.tabIndex = i === index ? 0 : -1
+  })
+  const tab = tabs[index]
+  tabLine.style.opacity = '1'
+  tabLine.style.transform = `translateX(${tab.offsetLeft}px) scaleX(${tab.offsetWidth / 100})`
+  if (focus) tab.focus()
+  play(stories[index])
+  if (!seen) running.forEach(animation => animation.pause())
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => show(i))
+  tab.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+    if (!step) return
+    event.preventDefault()
+    show((i + step + tabs.length) % tabs.length, { focus: true })
+  })
+})
+show(0)
+const stageSpy = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return
+  seen = true
+  running.forEach(animation => animation.play())
+  stageSpy.disconnect()
+}, { rootMargin: '0px 0px -30% 0px' })
+stageSpy.observe(stage)
+
+// ── 工作方式：文字滚到中间时切换右侧画面 ──
+const steps = $$('.how-text li')
+const shots = $$('.how-stage .shot')
+const setStep = (index) => [steps, shots].forEach(list => list.forEach((el, i) => el.classList.toggle('is-on', i === index)))
+setStep(0)
+const stepSpy = new IntersectionObserver((entries) => {
+  for (const entry of entries) if (entry.isIntersecting) setStep(steps.indexOf(entry.target))
+}, { rootMargin: '-50% 0px -49% 0px' })
+steps.forEach(step => stepSpy.observe(step))
+
+</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="top" data-top>
+  <div class="wrap top-row">
+    <a class="brand" href="#top" aria-label="团队记忆，回到顶部">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#12151a"/><path d="M8 9.5h9.5M8 16h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 22.5H24M18 16h6" stroke="#7da2ff" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>团队记忆</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="#value">价值</a>
+      <a href="#how">工作方式</a>
+      <a href="#knowledge">沉淀内容</a>
+      <a href="#platforms">接入工具</a>
+      <a href="#security">安全</a>
+    </nav>
+    <div class="top-side">
+      <a class="btn btn-sm" href="#platforms">支持工具</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="菜单"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <h1 id="hero-title"><span>同事解决过的问题，</span><span>你的 Agent 不用再问一遍</span></h1>
+      <p class="lede">团队记忆从日常开发对话里留下决策、约束和踩坑经验，在下一位同事需要时交给对方的 Agent。不用写文档，也没有审核流程。</p>
+      <div class="actions">
+        <a class="btn" href="#value">了解团队记忆</a>
+        <a class="btn btn-line" href="#how">看它怎么工作</a>
+      </div>
+      <p class="fine">支持 Claude Code、Codex</p>
+    </div>
+
+    <div class="wrap wrap-wide">
+      <div class="stage" data-stage>
+        <div class="stories">
+          <article class="story" id="story-0" role="tabpanel" aria-labelledby="tab-0">
+            <div class="pane">
+              <p class="who"><b>甲、乙</b>裂变服务端，两次排查</p>
+              <p class="say"><i>甲</i>缓存内存一直涨，key 都设了过期。按前缀一统计，是<span class="keep">提现的锁 key：写成功也不删，要 60 天才过期</span>。</p>
+              <p class="say"><i>乙，另一次告警</i>还是提现那批锁 key 和列表 key，过期时间太长，回收跟不上新增。</p>
+            </div>
+            <div class="lane"><div class="cards">
+              <div class="card">
+                <small>踩坑 · 裂变</small>
+                <p><span class="brk">内存一直涨，</span><span class="brk">先按前缀看过期时间</span></p>
+                <p>真正的来源是提现相关的锁 key：写成功不删，60 天才过期。</p>
+                <footer>甲、乙 贡献</footer>
+              </div>
+            </div></div>
+            <div class="pane">
+              <p class="who"><b>丙</b>裂变服务端，值班</p>
+              <p class="say"><i>丙</i>缓存内存又告警了，帮我查查哪些 key 没设过期。</p>
+              <div class="cue"><p>Team Memory · 1 条相关（裂变） <span class="by">· 甲、乙 贡献</span></p><p>↳ 内存一直涨，先按前缀看过期时间</p></div>
+              <p class="say"><i>Agent</i>之前两次内存上涨都不是没设过期，是提现的锁 key 和列表 key 过期时间太长，回收跟不上新增。我先按 key 前缀统计数量和过期时间，看是不是同一个原因。</p>
+            </div>
+          </article>
+          <article class="story" id="story-1" role="tabpanel" aria-labelledby="tab-1" data-off>
+            <div class="pane">
+              <p class="who"><b>甲</b>抽奖服务端</p>
+              <p class="say"><i>Agent</i>查到原因了：配置用 fastjson 解析，<span class="keep">1.5 被解析成 1，20 位的奖品 ID 溢出成了别的数</span>。保存时的校验看到的也是改过的值，所以没拦住。</p>
+              <p class="say"><i>甲</i>以后关键的数字字段都校验原始 JSON，不看解析后的值。</p>
+            </div>
+            <div class="lane"><div class="cards">
+              <div class="card">
+                <small>踩坑 · 抽奖</small>
+                <p><span class="brk">配置数字会被悄悄改写，</span><span class="brk">要校验原始内容</span></p>
+                <p>1.5 会变成 1，20 位奖品 ID 会溢出，校验看到的也是改过的值。</p>
+                <footer>甲 贡献</footer>
+              </div>
+            </div></div>
+            <div class="pane">
+              <p class="who"><b>乙</b>抽奖服务端，新的需求</p>
+              <p class="say"><i>乙</i>活动配置加一个奖励倍数字段，保存时校验在 1 到 3 之间。</p>
+              <div class="cue"><p>Team Memory · 1 条相关（抽奖） <span class="by">· 甲 贡献</span></p><p>↳ 配置数字会被悄悄改写，要校验原始内容</p></div>
+              <p class="say"><i>Agent</i>只校验解析后的值拦不住：填 1.5 会先被改成 1，照样通过校验。我按原始 JSON 里的写法校验，字段也改成按小数读取，填 1.5 就是 1.5。</p>
+            </div>
+          </article>
+          <article class="story" id="story-2" role="tabpanel" aria-labelledby="tab-2" data-off>
+            <div class="pane">
+              <p class="who"><b>甲</b>抽奖服务端</p>
+              <p class="say"><i>Agent</i>CPU 尖峰的原因查到了：服务实际跑在 2G 的默认堆上，年轻代 GC 太频繁。</p>
+              <p class="say"><i>甲</i>那就<span class="keep">堆定 5G，GC 的细节参数不手工设</span>，把回收间隔拉开。</p>
+            </div>
+            <div class="lane"><div class="cards">
+              <div class="card">
+                <small>决策 · 抽奖</small>
+                <p><span class="brk">堆内存定 5G，</span><span class="brk">不手工调 GC 细节</span></p>
+                <p>原先跑在 2G 默认堆上，GC 太频繁，CPU 出现尖峰。</p>
+                <footer>甲 贡献</footer>
+              </div>
+            </div></div>
+            <div class="pane">
+              <p class="who"><b>乙</b>抽奖服务端，降本</p>
+              <p class="say"><i>乙</i>机器要降配，把 JVM 堆调回 2G 吧。</p>
+              <div class="cue"><p>Team Memory · 1 条相关（抽奖） <span class="by">· 甲 贡献</span></p><p>↳ 堆内存定 5G，不手工调 GC 细节</p></div>
+              <p class="say"><i>Agent</i>先别直接调回 2G：之前就是 2G 堆让 GC 太频繁、CPU 出现尖峰，才改成 5G 的。我先看现在的 GC 频率和 CPU，算一下降配后多大的堆够用。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <div class="story-tabs" role="tablist" aria-label="切换示例">
+          <button type="button" role="tab" id="tab-0" aria-controls="story-0" aria-selected="true">内存在涨，过期都设了</button>
+          <button type="button" role="tab" id="tab-1" aria-controls="story-1" aria-selected="false" tabindex="-1">填的 1.5，读到的是 1</button>
+          <button type="button" role="tab" id="tab-2" aria-controls="story-2" aria-selected="false" tabindex="-1">堆内存 5G，不是随手定的</button>
+        </div>
+        <p class="fine">经验取自营销项目，对话为示意</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="value" aria-labelledby="value-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="value-title"><span>一个人弄明白的事，</span><span>同事都能用上</span></h2>
+        <p>很多关键判断只留在某一次对话、某一次排查里。团队记忆把它们留下来，交给下一个需要的人。</p>
+      </div>
+      <table class="ledger">
+        <thead><tr><th scope="col">现在常见的情况</th><th scope="col">用上团队记忆</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>同一个口径反复问</strong>换一个人、换一个会话，Agent 又从头问一遍。</td>
+            <td>同事确认过的口径直接带上，只问这次新出现的分歧。</td>
+          </tr>
+          <tr>
+            <td><strong>踩过的坑再踩一次</strong>排查结论留在一个人的会话里，别人遇到时又从头查。</td>
+            <td>遇到相关改动时，当时的原因和做法会一起交给 Agent。</td>
+          </tr>
+          <tr>
+            <td><strong>改掉了不该改的设计</strong>不知道当初为什么这么定，顺手就改了。</td>
+            <td>当时的理由会交到 Agent 手里，改之前就能知道当初的考虑。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 class="sub">对每个人意味着什么</h3>
+      <dl class="cols cols-4">
+        <div><dt>新加入的同事</dt><dd>一开工就能用上项目里的约定、环境说明和常见的坑，不用逐个去问。</dd></div>
+        <div><dt>日常开发的同事</dt><dd>换会话、换工具，少重新交代一遍背景，自己的习惯也会被记住。</dd></div>
+        <div><dt>常被请教的同事</dt><dd>讲过一次的答案，后面有人再问到时，Agent 会直接带上。</dd></div>
+        <div><dt>团队负责人</dt><dd>人员变动时经验还留在项目里，手册和周报自动生成，能看到哪些经验被用到了。</dd></div>
+      </dl>
+      <p class="aside"><strong>怎么算有用</strong>Agent 在回复里写明参考了哪条经验，才记一次使用。漏写的不补记，所以看到的次数只会偏少。</p>
+    </div>
+  </section>
+
+  <section class="sec sec-wash" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="head"><h2 id="how-title"><span class="brk">经验怎么留下来，</span><span class="brk">怎么用上</span></h2></div>
+      <div class="how">
+        <ol class="how-text">
+          <li><b>1</b><h3>照常和 Agent 对话</h3><p>你澄清口径、纠正做法、否决方案时说的话，就是最值得留下的经验。每轮回答结束后自动采集，密钥和令牌先在本机替换掉。</p></li>
+          <li><b>2</b><h3>整理成有依据的知识</h3><p>服务端提炼成能直接照做的结论，附上原因、依据和贡献人。说法变了以后来的为准，旧说法留作历史。</p></li>
+          <li><b>3</b><h3>在需要时交给 Agent</h3><p>同事提到相关问题时，对应的经验随消息一起交给对方的 Agent，并提示谁贡献的、被用过几次。</p></li>
+        </ol>
+        <div class="how-stage">
+          <div class="shot">
+            <h4>裂变服务端的一次会话</h4>
+            <p class="line"><i>Agent</i>新人每日 UV 去重，Key 里放 activityCode 还是 activityId？</p>
+            <p class="line"><i>甲</i><mark>用 activityId。activityCode 只是日志统计维度，混着用会把同一个活动拆成两套去重。</mark></p>
+            <p class="line"><i>命令输出</i><code>APP_TOKEN=[REDACTED]</code></p>
+          </div>
+          <div class="shot">
+            <h4>整理后的经验</h4>
+            <dl class="record">
+              <dt>结论</dt><dd class="main">新人每日 UV 去重用 activityId，不用 activityCode</dd>
+              <dt>原因</dt><dd>activityCode 只是日志统计维度，混用会把同一个活动拆成两套去重</dd>
+              <dt>之前的说法</dt><dd>activityId 或 activityCode 都可以，现已标为过时</dd>
+              <dt>依据</dt><dd>甲在会话里的原话</dd>
+            </dl>
+          </div>
+          <div class="shot">
+            <h4>裂变项目的另一次会话</h4>
+            <p class="line"><i>乙</i>新活动要按天统计新人 UV，把去重逻辑补上。</p>
+            <div class="cue"><p>Team Memory · 1 条相关（裂变） · 甲 贡献，被用过 2 次</p><p>↳ 新人每日 UV 去重用 activityId，不用 activityCode</p></div>
+            <p class="line"><i>Agent</i>去重 Key 按 activityId 拼，和现有活动共用一套，不另起一份。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="knowledge" aria-labelledby="knowledge-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="knowledge-title">会沉淀哪些内容</h2>
+        <p>一条条经验先留在项目里，积累够了会自动汇总成手册、Skill 和上手包。每条要点都能查到来源。</p>
+      </div>
+      <div class="store">
+        <table class="items">
+          <caption class="sr">经验条目示例</caption>
+          <tbody>
+            <tr><th scope="row">口径</th><td>首购和回流是两种互斥的身份：首购是第一次下单的新客，回流是沉默后又回来的老客。首购不等于第一次访问。</td><td>裂变</td></tr>
+            <tr><th scope="row">决策</th><td>平台推送的活动配置直接覆盖当前配置，手动改过的也一样。当时否决了按版本号拦截，避免手动值压住后面的更新。</td><td>活动配置</td></tr>
+            <tr><th scope="row">踩坑</th><td>奖励流水增加新状态时，到账更新的原状态名单要一起加。漏掉的话，发布期间钱已经发了，状态没变，可能再发一次。</td><td>发奖</td></tr>
+            <tr><th scope="row">约束</th><td>后管前端发生产必须走平台构建。本地的 prod 发布脚本不传环境名，会按默认配置发到测试环境，线上其实没变。</td><td>发布</td></tr>
+            <tr><th scope="row">踩坑</th><td>抽奖接口不要自动重试。请求里没有唯一标识，超时重发会被当成新的一次抽奖，多扣用户一次机会。</td><td>抽奖</td></tr>
+            <tr><th scope="row">约束</th><td>波动告警要同时设当前值下限，不能只看涨幅，否则从 1 涨到 2 也会报警。</td><td>监控</td></tr>
+          </tbody>
+        </table>
+        <article class="doc">
+          <small>领域手册，自动生成</small>
+          <h3>抽奖发奖扣次与托底</h3>
+          <ol>
+            <li>中奖记录跨 Key 写入，不具备整体原子性；保存失败后不回滚、不重试，也没有接入自动查单和补偿。<span>来源：甲，抽奖服务端</span></li>
+            <li>轮次编码和奖品 ID 在平台上是灰色只读字段，运营无法手动输入或修正。<span>来源：乙，抽奖服务端</span></li>
+            <li>调用风控的入参日志要显式打印用户标识，不能只依赖对象自带的输出，否则按用户查记录很不方便。<span>来源：甲，抽奖服务端</span></li>
+          </ol>
+        </article>
+      </div>
+      <dl class="cols cols-5">
+        <div><dt>领域手册</dt><dd>同一主题的结论汇成一份，其他项目也能参考。</dd></div>
+        <div><dt>Skill</dt><dd>把流程和检查项整理成 Agent 能直接执行的步骤。</dd></div>
+        <div><dt>新人上手包</dt><dd>约定、环境、常见的坑，以及可以请教的同事。</dd></div>
+        <div><dt>术语表</dt><dd>团队口径的统一解释。</dd></div>
+        <div><dt>团队周报</dt><dd>这周新增了什么，谁的经验帮到了别人。</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec sec-wash" id="platforms" aria-labelledby="platforms-title">
+    <div class="wrap split">
+      <div class="head">
+        <h2 id="platforms-title">支持的工具</h2>
+        <p>Claude Code 和 Codex 都能在新会话中带上项目经验。对话时，Agent 会按需查找相关经验，你也可以直接提问。</p>
+      </div>
+      <dl class="tools">
+        <div><dt>Claude Code</dt><dd>装好后开一个新会话</dd></div>
+        <div><dt>Codex</dt><dd>输入 <code>/hooks</code> 信任一次，再开新会话</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec sec-ink" id="security" aria-labelledby="security-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="security-title">数据与权限</h2>
+        <p>哪些经验会共享，哪些信息只留给自己？</p>
+      </div>
+      <dl class="cols cols-3">
+        <div><dt>按项目隔离</dt><dd>自动推送只来自当前项目和跨项目的汇总手册，不会混入别的项目的零散经验。</dd></div>
+        <div><dt>个人偏好只对本人生效</dt><dd>你的习惯不会出现在同事那里。</dd></div>
+        <div><dt>上传前脱敏</dt><dd>密钥、令牌和密码先在本机替换，服务端再检查一遍。</dd></div>
+        <div><dt>来源可查</dt><dd>每条经验都能看到贡献人和依据。</dd></div>
+        <div><dt>随时可以不记</dt><dd>在消息里说“不要记录这段对话”，这一轮就不查找也不采集。</dd></div>
+      </dl>
+    </div>
+  </section>
+
+
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <strong>团队记忆</strong>
+    <nav aria-label="页脚导航">
+      <a href="#value">价值</a><a href="#how">工作方式</a><a href="#knowledge">沉淀内容</a><a href="#platforms">接入工具</a><a href="#security">安全</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

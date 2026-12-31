@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN" data-page="station" data-at="writing" data-v="1798723679">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>文字 | weiyouqiang</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="文字" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="weiyouqiang 写的字。" />
+<meta name="twitter:description" property="og:description" content="weiyouqiang 写的字。" />
+<link rel="canonical" href="https://beauc114514.github.io/writing/" />
+<meta property="og:url" content="https://beauc114514.github.io/writing/" />
+<meta property="og:site_name" content="weiyouqiang" />
+<meta property="og:image" content="https://beauc114514.github.io/assets/img/og.jpg" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://beauc114514.github.io/assets/img/og.jpg" />
+<meta name="twitter:title" content="文字" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"weiyouqiang 写的字。","headline":"文字","image":"https://beauc114514.github.io/assets/img/og.jpg","url":"https://beauc114514.github.io/writing/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link type="application/atom+xml" rel="alternate" href="https://beauc114514.github.io/feed.xml" title="weiyouqiang" />
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/wide.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=1798723679">
+<link rel="stylesheet" href="/assets/css/song.css?v=1798723679" media="print" onload="this.onload=null;this.media='all'">
+<noscript><link rel="stylesheet" href="/assets/css/song.css?v=1798723679"></noscript>
+<script type="importmap">
+{ "imports": {
+  "/assets/js/governor.js": "/assets/js/governor.js?v=1798723679",
+  "/assets/js/heat.js": "/assets/js/heat.js?v=1798723679",
+  "/assets/js/hole/renderer.js": "/assets/js/hole/renderer.js?v=1798723679",
+  "/assets/js/hole/shaders.js": "/assets/js/hole/shaders.js?v=1798723679",
+  "/assets/js/main.js": "/assets/js/main.js?v=1798723679",
+  "/assets/js/palette.js": "/assets/js/palette.js?v=1798723679",
+  "/assets/js/rays.js": "/assets/js/rays.js?v=1798723679",
+  "/assets/js/router.js": "/assets/js/router.js?v=1798723679",
+  "/assets/js/shots.js": "/assets/js/shots.js?v=1798723679",
+  "/assets/js/sound.js": "/assets/js/sound.js?v=1798723679",
+  "/assets/js/stage.js": "/assets/js/stage.js?v=1798723679",
+  "/assets/js/wordmark.js": "/assets/js/wordmark.js?v=1798723679"
+} }
+</script>
+<script>
+(function (d) {
+  // 以前首页是一整条长页面，别处存下来的 /#works 这类链接送到现在的地址
+  var old = { '#works': 'works/', '#writing': 'writing/', '#about': 'about/', '#signal': 'about/', '#track': 'about/' }[location.hash];
+  if (d.dataset.page === 'home' && old) { location.replace('/' + old); return; }
+  d.classList.add('js');
+  // 首页且支持 WebGL2 时，先把界面藏起来等开场；5 秒兜底，任何意外都不会卡在黑屏
+  if (d.dataset.page === 'home' && window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    d.classList.add('intro', 'tight'); setTimeout(function () { d.classList.remove('intro', 'tight'); }, 5000);
+  }
+})(document.documentElement);
+</script>
+<script type="module" src="/assets/js/main.js?v=1798723679"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+
+<header class="bar ui">
+  <a class="brand" href="/" aria-label="weiyouqiang，回首页">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="brand-g" x1="0" y1=".2" x2="1" y2=".8"><stop offset="0" stop-color="#ff6200"/><stop offset=".45" stop-color="#ffcf9c"/><stop offset="1" stop-color="#d6dfff"/></linearGradient></defs><circle cx="32" cy="31" r="16.5" fill="none" stroke="url(#brand-g)" stroke-width="6"/><path d="M5 20.5 59 43" stroke="#000" stroke-width="9"/><path d="M6 21 58 42.5" stroke="url(#brand-g)" stroke-width="4" stroke-linecap="round"/></svg>
+    <span>weiyouqiang</span>
+  </a>
+  <nav aria-label="主导航">
+    <div class="go">
+      <a href="/" data-at="home">首页</a>
+      <a href="/works/" data-at="works">作品</a>
+      <a href="/writing/" data-at="writing" aria-current="page">文字</a>
+      <a href="/about/" data-at="about">关于</a>
+    </div>
+    <button type="button" data-open-palette hidden>搜索<kbd></kbd></button>
+    <button type="button" data-sound aria-pressed="false" hidden>声音</button>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="station" data-shot="writing">
+  <header class="head">
+    <p class="where"><b>02</b><i></i>影子<em data-depth hidden>离中心 <span data-r></span> 个半径</em></p>
+    <h1 data-ignite>文字</h1>
+    <p class="lead">离得够近，黑洞的影子就占掉半边天。这里没有光从背后照过来，适合读字。</p>
+  </header>
+
+<ol class="posts">
+  <li class="year" aria-hidden="true">2026</li>
+  <li><a class="post" href="/2026/12/31/when-the-author-steps-aside/">
+  <time datetime="2026-12-31">12.31</time>
+  <span class="name">作者不在场的时候</span>
+  <span class="desc">有些工具有一个没写进安装说明里的依赖。作者本人。</span>
+  <i aria-hidden="true">→</i>
+</a>
+</li>
+  <li><a class="post" href="/2026/12/16/ownership-of-understanding/">
+  <time datetime="2026-12-16">12.16</time>
+  <span class="name">理解的所有权</span>
+  <span class="desc">答案可以借来，理解却不能。</span>
+  <i aria-hidden="true">→</i>
+</a>
+</li>
+  <li><a class="post" href="/2026/12/16/organizational-forgetting/">
+  <time datetime="2026-12-16">12.16</time>
+  <span class="name">组织的遗忘</span>
+  <span class="desc">组织并不缺少解决问题的能力，缺少的是记住问题如何被解决的能力。</span>
+  <i aria-hidden="true">→</i>
+</a>
+</li>
+  <li><a class="post" href="/2026/12/16/locality-of-efficiency/">
+  <time datetime="2026-12-16">12.16</time>
+  <span class="name">效率的局部性</span>
+  <span class="desc">一条生产线上，非瓶颈环节的加速，往往只是让库存更快地堆积。</span>
+  <i aria-hidden="true">→</i>
+</a>
+</li>
+  <li><a class="post" href="/2026/12/15/hello-world/">
+  <time datetime="2026-12-15">12.15</time>
+  <span class="name">你好，世界</span>
+  <span class="desc">博客开张了。这是第一篇文章。</span>
+  <i aria-hidden="true">→</i>
+</a>
+</li>
+</ol>
+
+  <p class="onward">
+    <a href="/about/"><span>再往里</span>关于<small>视界</small><i aria-hidden="true">↓</i></a>
+  </p>
+</section>
+
+</main>
+<aside class="gauge ui" aria-label="深度" hidden>
+  <ol>
+    <li><a href="/" data-at="home"><span>首页</span><small>远处</small></a></li>
+    <li><a href="/works/" data-at="works"><span>作品</span><small>吸积盘</small></a></li>
+    <li><a href="/writing/" data-at="writing" aria-current="page"><span>文字</span><small>影子</small></a></li>
+    <li><a href="/about/" data-at="about"><span>关于</span><small>视界</small></a></li>
+    <li class="pos" aria-hidden="true"></li>
+  </ol>
+  <p class="dilate" aria-hidden="true">离中心 <b data-r>26.0</b> 个半径<br>你的 1 秒 = 外面的 <b data-rate>1.00</b> 秒</p>
+</aside>
+
+<dialog class="palette" aria-label="搜索">
+  <input type="text" placeholder="去哪儿？" aria-label="搜索页面、作品和文章" autocomplete="off" spellcheck="false">
+  <ul role="listbox"></ul>
+</dialog>
+</body>
+</html>
